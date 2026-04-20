@@ -1,0 +1,31 @@
+-- LocalScript (StarterPlayerScripts)
+
+local player = game.Players.LocalPlayer
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local collectEvent = ReplicatedStorage:WaitForChild("CollectBee")
+
+local RANGE = 20
+
+while task.wait(0.3) do
+	local char = player.Character
+	if not char then continue end
+
+	local hrp = char:FindFirstChild("HumanoidRootPart")
+	if not hrp then continue end
+
+	local bees = {}
+
+	for _, bee in pairs(workspace:WaitForChild("Bees"):GetChildren()) do
+		if bee:IsA("BasePart") then
+			local dist = (bee.Position - hrp.Position).Magnitude
+			if dist <= RANGE then
+				table.insert(bees, bee)
+			end
+		end
+	end
+
+	if #bees > 0 then
+		collectEvent:FireServer(bees)
+	end
+end
